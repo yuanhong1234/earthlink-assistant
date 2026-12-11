@@ -1,0 +1,17 @@
+# Product and architecture
+
+The President coordinates 14 portfolios and over 40 workstreams through Telegram. The MVP is President-only. It will capture forwarded messages and manual entries, distinguish commitments, personal actions, check-ins and deadlines, provide morning briefings and urgent reminders, retain missed and overdue items, allow snoozing without changing deadlines, support progressive milestones and explicit resolution, and offer optional limited AI with structured manual fallback. It will not automatically contact portfolio groups. Target free basic infrastructure except optional AI costs. The 14 portfolio names must be supplied before seeding; do not invent them.
+
+M1 uses Telegram getUpdates through Apps Script UrlFetch, Script Properties for configuration and offsets, Google Sheets for persistence, and a script-wide lock for polling and initialization. A one-minute development time-driven trigger calls `pollTelegram`, as confirmed by the owner; this repository does not create triggers. There is no webhook. Both sender and private-chat ID must match the explicitly configured ID, including callbacks. Unknown, group and unsupported updates get no reply. Forwarded content is untrusted; M1 neither stores nor interprets it.
+
+A batch is capped at 20 with short polling and one execution at a time. Its update IDs are validated for order before any handling. After handling each update, its ID is recorded and flushed before the offset is saved. The ledger suppresses already-recorded updates. A send can succeed before the ledger write fails, or its response can be lost, so retries may send twice. Telegram retains updates at most 24 hours. This is not exactly-once delivery. Do not run independent projects against one bot. The ledger grows indefinitely; future retention must preserve replay safety.
+
+Separate development and production projects, bots, spreadsheets and clasp configurations. Script Properties are visible to project editors; restrict access. Only fixed event names are logged; raw content, errors and tokens are not. Future writes of untrusted text must use `safeCell_`. Health checks validate configuration presence and headers, not Telegram connectivity.
+
+References: [Telegram Bot API](https://core.telegram.org/bots/api), [Apps Script Properties](https://developers.google.com/apps-script/guides/properties), [Apps Script quotas](https://developers.google.com/apps-script/guides/services/quotas), [clasp](https://github.com/google/clasp).
+
+## Operations and limitations
+
+The one-minute trigger can run roughly 1,440 times per day, subject to Apps Script scheduling variation. Each execution consumes trigger runtime and services such as Properties, Sheets and UrlFetch; limits depend on account type and can change. Review the [official quota reference](https://developers.google.com/apps-script/guides/services/quotas), monitor failed executions and daily usage, and reduce frequency or disable the development trigger if limits are approached. Apps Script trigger timing is not exact. Telegram retains pending updates for at most 24 hours.
+
+The pinned local development dependency `@google/clasp` 3.4.1 produced 8 npm audit findings (2 high, 6 moderate) on 2026-12-11, including a high-severity transitive Zod denial-of-service advisory. `npm audit --omit=dev` reported no findings at the prior review. Recheck advisories before upgrading; do not assume an automatic breaking downgrade is safe. Clasp is not deployed as Apps Script source.

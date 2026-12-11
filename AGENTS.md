@@ -1,0 +1,2 @@
+# Project guidance
+Keep changes incremental and within the requested milestone. Use plain Apps Script JavaScript and the built-in Node test runner. Never commit credentials or deployment-specific clasp configuration. Do not deploy, create triggers, contact groups, or alter external accounts without explicit approval. Authenticate every interaction, escape untrusted sheet values, and never log tokens, message content or raw API errors. Run `npm test`; distinguish local tests from cloud verification.
